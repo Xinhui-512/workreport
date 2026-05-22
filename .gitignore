@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local secrets
+.env
+reports/.env
+.feishu_config
+reports/.feishu_config
+
+# Runtime state and caches
+.last_daily_sync
+.last_monthly_sync
+reports/processors/.last_daily_sync
+reports/processors/.last_monthly_sync
+.reports_cache.json
+userEditsData
+
+# Generated report exports that may contain private work data
+reports/*工作周报.html
+reports/*工作月报.html
+reports/*工作日报.html
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.pdf
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/

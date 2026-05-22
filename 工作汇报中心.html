@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作汇报中心</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --neu-bg: #E6EFF8;
+            --neu-shadow-dark: #c5d2e0;
+            --neu-shadow-light: #ffffff;
+            --neu-accent: #3b82f6;
+        }
+
+        .theme-apr {
+            --neu-bg: #E6EFF8;
+            --neu-shadow-dark: #c5d2e0;
+            --neu-shadow-light: #ffffff;
+            --neu-accent: #3b82f6;
+        }
+        .theme-mar {
+            --neu-bg: #EFEAF4;
+            --neu-shadow-dark: #cec9d2;
+            --neu-shadow-light: #ffffff;
+            --neu-accent: #a855f7;
+        }
+        .theme-feb {
+            --neu-bg: #E8F0EA;
+            --neu-shadow-dark: #c8cfca;
+            --neu-shadow-light: #ffffff;
+            --neu-accent: #10b981;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--neu-bg);
+            min-height: 100vh;
+            transition: background-color 0.6s ease;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 24px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px 24px 24px;
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 48px);
+        }
+
+        @media (max-width: 1100px) {
+            .container { max-width: 100%; }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            margin-bottom: 32px;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar-btn, .back-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--neu-bg);
+            box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            color: var(--neu-accent);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:active {
+            box-shadow: inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light);
+        }
+
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #5c6b89;
+            letter-spacing: -0.5px;
+        }
+        .header-title p {
+            font-size: 14px;
+            color: #8c9cb6;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-switcher {
+            background: var(--neu-bg);
+            box-shadow: inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light);
+            border-radius: 9999px;
+            padding: 4px;
+            display: flex;
+            width: 192px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px 0;
+            border: none;
+            background: transparent;
+            border-radius: 9999px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--neu-bg);
+            box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+            color: var(--neu-accent);
+        }
+
+        .main-content {
+            flex: 1;
+            padding-bottom: 40px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 1100px) {
+            .cards-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .cards-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .report-card {
+            background-color: var(--neu-bg);
+            box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+            border-radius: 28px;
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            height: 260px;
+            transition: all 0.3s ease;
+        }
+
+        .report-card:hover {
+            box-shadow: 12px 12px 24px var(--neu-shadow-dark), -12px -12px 24px var(--neu-shadow-light);
+            transform: translateY(-8px);
+        }
+
+        .card-date-badge {
+            background: var(--neu-bg);
+            box-shadow: inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light);
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--neu-accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.9;
+            width: fit-content;
+        }
+
+        .card-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--neu-accent);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .card-hours {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            color: var(--neu-accent);
+            transition: color 0.6s ease;
+        }
+
+        .card-hours-value {
+            font-size: 48px;
+            font-weight: 900;
+        }
+
+        .card-hours-unit {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .card-hours-label {
+            font-size: 10px;
+            color: var(--neu-accent);
+            position: absolute;
+            bottom: 0;
+        }
+
+        .card-keywords {
+            margin-top: auto;
+            height: 68px;
+            padding-top: 4px;
+        }
+
+        .keywords-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-content: flex-start;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .keyword-tag {
+            background: var(--neu-bg);
+            box-shadow: inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light);
+            padding: 4px 10px;
+            font-size: 11px;
+            color: var(--neu-accent);
+            opacity: 0.9;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .detail-view {
+            display: none;
+        }
+
+        .detail-view.show {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(32px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .poster-card {
+            background: var(--neu-bg);
+            box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+            border-radius: 32px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .poster-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .poster-header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .poster-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #5c6b89;
+        }
+
+        .poster-date {
+            font-size: 12px;
+            color: var(--neu-accent);
+            font-weight: 600;
+        }
+
+        .poster-hours {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            color: var(--neu-accent);
+        }
+
+        .poster-hours-value {
+            font-size: 42px;
+            font-weight: 900;
+        }
+
+        .poster-hours-unit {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .poster-keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 32px;
+            align-items: center;
+        }
+
+        .poster-summary {
+            background: var(--neu-bg);
+            box-shadow: inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light);
+            border-radius: 20px;
+            padding: 16px;
+            min-height: 150px;
+        }
+
+        .poster-summary-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #8c9cb6;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .poster-summary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .poster-summary-item {
+            display: flex;
+            gap: 8px;
+            font-size: 13px;
+            color: #5c6b89;
+            line-height: 1.5;
+        }
+
+        .poster-summary-bullet {
+            color: var(--neu-accent);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .poster-chart {
+            background: var(--neu-bg);
+            box-shadow: inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light);
+            border-radius: 20px;
+            padding: 12px;
+            min-height: 260px;
+        }
+
+        .poster-chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .poster-chart-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #8c9cb6;
+        }
+
+        .poster-chart-legend {
+            display: flex;
+            gap: 12px;
+            font-size: 10px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .legend-dot.plan { background: #60a5fa; }
+        .legend-dot.actual { background: #c084fc; }
+
+        .poster-chart-container {
+            flex: 1;
+            position: relative;
+            min-height: 340px;
+            width: 100%;
+            overflow: visible;
+        }
+
+        .poster-chart-svg {
+            width: 100%;
+            height: 100%;
+            min-height: 120px;
+        }
+
+        .poster-analysis {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .poster-blocker, .poster-highlight {
+            background: var(--neu-bg);
+            box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light);
+            border-radius: 16px;
+            padding: 16px;
+            min-height: 120px;
+        }
+
+        .poster-analysis-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .poster-analysis-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .poster-blocker .poster-analysis-icon {
+            background: #fee2e2;
+            color: #f87171;
+        }
+
+        .poster-highlight .poster-analysis-icon {
+            background: #dcfce7;
+            color: #4ade80;
+        }
+
+        .poster-analysis-title {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .poster-blocker .poster-analysis-title { color: #f87171; }
+        .poster-highlight .poster-analysis-title { color: #4ade80; }
+
+        .poster-analysis-text {
+            font-size: 13px;
+            color: #5c6b89;
+            line-height: 1.5;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        /* Editable text */
+        .editable-text {
+            cursor: text;
+            padding: 4px 8px;
+            margin: -4px -8px;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .editable-text:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .editable-text:focus {
+            outline: none;
+            background: rgba(59, 130, 246, 0.15);
+            box-shadow: 0 0 0 2px var(--neu-accent);
+        }
+
+        /* Download button */
+        .download-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--neu-bg);
+            box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            color: var(--neu-accent);
+            font-size: 24px;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 12px 12px 24px var(--neu-shadow-dark), -12px -12px 24px var(--neu-shadow-light);
+        }
+
+        .download-btn:active {
+            box-shadow: inset 6px 6px 12px var(--neu-shadow-dark), inset -6px -6px 12px var(--neu-shadow-light);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            background: var(--neu-bg);
+            box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 13px;
+            color: #5c6b89;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chart-line {
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+            animation: drawLine 1.5s ease-out forwards;
+        }
+
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Chart Tooltip */
+        .chart-tooltip {
+            position: absolute;
+            background: var(--neu-bg);
+            box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 12px;
+            color: #5c6b89;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 100;
+            max-width: 350px;
+            width: max-content;
+        }
+
+        .chart-tooltip.show {
+            opacity: 1;
+        }
+
+        .tooltip-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .tooltip-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .tooltip-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .tooltip-dot.hours { background: #60a5fa; }
+        .tooltip-dot.mood { background: #c084fc; }
+        .tooltip-dot.work { background: #10b981; }
+
+        .tooltip-label {
+            font-weight: 600;
+            color: #8c9cb6;
+            flex-shrink: 0;
+        }
+
+        .tooltip-value {
+            font-weight: 700;
+            color: #5c6b89;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+    </style>
+    </head>
+<body>
+    <div class="container" id="app">
+        <header class="header">
+            <div class="header-left">
+                <div id="backBtnContainer">
+                    <div class="avatar-btn">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar">
+                    </div>
+                </div>
+                <div class="header-title">
+                    <h1 id="pageTitle">工作汇报中心</h1>
+                    <p id="pageSubtitle"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span id="subtitleText">选择卡片查看详情</span> <span id="refreshIndicator" style="display:none;margin-left:8px;font-size:11px;color:#8c9cb6;">(刷新中...)</span></p>
+                </div>
+            </div>
+            <div id="tabSwitcher" class="tab-switcher">
+                <button class="tab-btn active" data-tab="daily">日报</button>
+                <button class="tab-btn" data-tab="weekly">周报</button>
+                <button class="tab-btn" data-tab="monthly">月报</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div id="cardsView" class="cards-grid"></div>
+            <div id="detailView" class="detail-view"></div>
+        </main>
+    </div>
+
+    <script>
+        // API 基础 URL
+        const API_BASE = window.REPORT_API_BASE || window.location.origin;
+
+        let reports = [];
+        let activeTab = 'daily';
+        let selectedReport = null;
+
+        // 从 API 加载数据
+        async function fetchFromAPI() {
+            try {
+                const response = await fetch(`${API_BASE}/api/report-cards`);
+                const result = await response.json();
+                if (result.success) {
+                    return result.data;
+                } else {
+                    console.error('加载数据失败:', result.error);
+                }
+            } catch (e) {
+                console.error('API 请求失败:', e);
+            }
+            return null;
+        }
+
+        // 主加载函数：始终读取当前 API 服务的数据，避免不同配置间的本地缓存串用
+        async function loadReports() {
+            document.getElementById('refreshIndicator').style.display = 'inline';
+
+            const freshData = await fetchFromAPI();
+
+            document.getElementById('refreshIndicator').style.display = 'none';
+
+            if (freshData) {
+                reports = freshData;
+                renderCardsView();
+            }
+        }
+
+        // 保存编辑内容到飞书
+        async function saveToFeishu(type, recordId, fields) {
+            try {
+                const response = await fetch(`${API_BASE}/api/update-record`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ table_type: type, record_id: recordId, fields })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast('已保存到飞书');
+                } else {
+                    console.error('保存失败:', result.error);
+                    showToast('保存失败');
+                }
+            } catch (e) {
+                console.error('API 请求失败:', e);
+                showToast('无法连接服务器');
+            }
+        }
+
+        // 从 record_id 提取真实 ID
+        function getRecordId(id) {
+            const parts = id.split('_');
+            return parts.slice(1).join('_');
+        }
+
+        // 获取报告类型
+        function getReportType(id) {
+            if (id.startsWith('d_')) return 'daily';
+            if (id.startsWith('w_')) return 'weekly';
+            if (id.startsWith('m_')) return 'monthly';
+            return 'daily';
+        }
+
+        const app = document.getElementById('app');
+        const cardsView = document.getElementById('cardsView');
+        const detailView = document.getElementById('detailView');
+        const backBtnContainer = document.getElementById('backBtnContainer');
+        const pageTitle = document.getElementById('pageTitle');
+        const subtitleText = document.getElementById('subtitleText');
+        const tabSwitcher = document.getElementById('tabSwitcher');
+
+        const icons = {
+            arrowLeft: '<svg style="width:24px;height:24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+            calendar: '<svg style="width:10px;height:10px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+            alertTriangle: '<svg style="width:10px;height:10px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+            sparkles: '<svg style="width:10px;height:10px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/></svg>',
+            edit: '<svg style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>'
+        };
+
+        function generateChartPaths(data) {
+            if (!data || data.length === 0) return null;
+            const maxHours = Math.max(...data.map(d => d.hours || 0), 1) * 1.2;
+            const maxMood = 10;
+            const width = 600;
+            const height = 180;
+            const padding = 30;
+            const chartWidth = width - padding * 2;
+            const chartHeight = height - padding * 2;
+            const xStep = data.length > 1 ? chartWidth / (data.length - 1) : chartWidth / 2;
+
+            const hoursPoints = data.map((d, i) => `${padding + i * xStep},${padding + chartHeight - ((d.hours || 0) / maxHours) * chartHeight}`);
+            const moodPoints = data.map((d, i) => `${padding + i * xStep},${padding + chartHeight - ((d.mood || 5) / maxMood) * chartHeight}`);
+
+            return {
+                hoursPath: `M ${hoursPoints.join(' L ')}`,
+                moodPath: `M ${moodPoints.join(' L ')}`,
+                width, height, padding, chartHeight, maxHours, xStep, data
+            };
+        }
+
+        function renderCardsView() {
+            const filtered = reports.filter(r => r.type === activeTab);
+            cardsView.innerHTML = filtered.map(report => `
+                <div class="report-card ${report.theme}" onclick="selectReport('${report.id}')">
+                    <div style="margin-bottom: 8px;">
+                        <span class="card-date-badge">
+                            ${icons.calendar}
+                            ${report.date_range}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">${report.title.replace(/\d{4}年/, '')}</div>
+                        <div class="card-hours">
+                            <span class="card-hours-value">${Math.round(report.hours)}</span>
+                            <span class="card-hours-unit">h</span>
+                        </div>
+                        </div>
+                    <div class="card-keywords">
+                        <div class="keywords-wrap">
+                            ${report.keywords.slice(0, 3).map(kw => `<span class="keyword-tag">${kw}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            tabSwitcher.style.display = 'flex';
+        }
+
+        function selectReport(reportId) {
+            const report = reports.find(r => r.id === reportId);
+            if (!report) return;
+            selectedReport = report;
+            app.className = `container ${report.theme}`;
+            backBtnContainer.innerHTML = `<button class="back-btn" onclick="goBack()">${icons.arrowLeft}</button>`;
+
+            const isDaily = report.type === 'daily';
+            const title = isDaily ? '每日工作' : report.title;
+            pageTitle.textContent = title;
+            subtitleText.innerHTML = `${icons.calendar} ${report.date_range}`;
+            tabSwitcher.style.display = 'none';
+
+            if (isDaily) {
+                // 日报详情页
+                detailView.innerHTML = `
+                    <div class="poster-card">
+                        <div class="poster-header">
+                            <div class="poster-header-left">
+                                <div class="poster-title">每日工作</div>
+                                <div class="poster-date">${icons.calendar} ${report.date_range}</div>
+                            </div>
+                            <div class="poster-hours">
+                                <span class="poster-hours-value">${Math.round(report.hours)}</span>
+                                <span class="poster-hours-unit">h</span>
+                            </div>
+                        </div>
+                        <div class="poster-keywords">
+                            ${report.keywords.map(kw => `<span class="keyword-tag">${kw}</span>`).join('')}
+                        </div>
+                        <div class="poster-summary">
+                            <div class="poster-summary-title">
+                                <svg style="width:14px;height:14px;color:var(--neu-accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+                                核心事项
+                            </div>
+                            <div class="poster-summary-list" id="summaryList">
+                                ${report.summary && report.summary.length > 0 ? report.summary.map((text, i) => `
+                                    <div class="poster-summary-item" data-index="${i}">
+                                        <span class="poster-summary-bullet">&#8226;</span>
+                                        <span class="editable-text summary-item" data-type="summary" data-index="${i}" contenteditable="true">${text}</span>
+                                    </div>
+                                `).join('') : '<div class="poster-summary-item"><span>暂无工作记录</span></div>'}
+                            </div>
+                        </div>
+                        ${report.blockers && report.blockers !== '无' ? `
+                        <div class="poster-highlight">
+                            <div class="poster-analysis-header">
+                                <div class="poster-analysis-icon">${icons.sparkles}</div>
+                                <div class="poster-analysis-title">关键成果</div>
+                            </div>
+                            <div class="poster-analysis-text">${report.blockers}</div>
+                        </div>
+                        ` : ''}
+                        <button class="download-btn" onclick="downloadReport()" title="下载报告">
+                            <svg style="width:24px;height:24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </button>
+                        <div class="toast" id="toast">已保存</div>
+                    </div>
+                `;
+            } else {
+                // 周报/月报详情页
+                detailView.innerHTML = `
+                    <div class="poster-card">
+                        <div class="poster-header">
+                            <div class="poster-header-left">
+                                <div class="poster-title">${report.title}</div>
+                                <div class="poster-date">${icons.calendar} ${report.date_range}</div>
+                            </div>
+                            <div class="poster-hours">
+                                <span class="poster-hours-value">${Math.round(report.hours)}</span>
+                                <span class="poster-hours-unit">h</span>
+                            </div>
+                        </div>
+                        <div class="poster-keywords">
+                            ${report.keywords.map(kw => `<span class="keyword-tag">${kw}</span>`).join('')}
+                        </div>
+                        <div class="poster-summary">
+                            <div class="poster-summary-title">
+                                <svg style="width:14px;height:14px;color:var(--neu-accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+                                工作内容汇总
+                            </div>
+                            <div class="poster-summary-list" id="summaryList">
+                                ${report.summary && report.summary.length > 0 ? report.summary.map((text, i) => `
+                                    <div class="poster-summary-item" data-index="${i}">
+                                        <span class="poster-summary-bullet">&#8226;</span>
+                                        <span class="editable-text summary-item" data-type="summary" data-index="${i}" contenteditable="true">${text.length > 100 ? text.substring(0, 100) + '...' : text}</span>
+                                    </div>
+                                `).join('') : '<div class="poster-summary-item"><span>暂无工作记录</span></div>'}
+                            </div>
+                        </div>
+                        <div class="poster-chart">
+                            <div class="poster-chart-header">
+                                <div class="poster-chart-title">工作投入与情绪日趋势</div>
+                            </div>
+                            <div class="poster-chart-container" id="chartContainer"></div>
+                        </div>
+                        <div class="poster-analysis">
+                            <div class="poster-blocker">
+                                <div class="poster-analysis-header">
+                                    <div class="poster-analysis-icon">${icons.alertTriangle}</div>
+                                    <div class="poster-analysis-title">潜在卡点</div>
+                                </div>
+                                <div class="poster-analysis-text editable-text" id="blockersText" data-type="blockers" contenteditable="true">${report.blockers}</div>
+                            </div>
+                            <div class="poster-highlight">
+                                <div class="poster-analysis-header">
+                                    <div class="poster-analysis-icon">${icons.sparkles}</div>
+                                    <div class="poster-analysis-title">工作亮点</div>
+                                </div>
+                                <div class="poster-analysis-text editable-text" id="highlightsText" data-type="highlights" contenteditable="true">${report.highlights}</div>
+                            </div>
+                        </div>
+                        <button class="download-btn" onclick="downloadReport()" title="下载报告">
+                            <svg style="width:24px;height:24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </button>
+                        <div class="toast" id="toast">已保存</div>
+                    </div>
+                `;
+
+                // 周报/月报初始化图表（放在 else 分支内，innerHTML 设置之后）
+                requestAnimationFrame(() => {
+                    const chartDom = document.getElementById('chartContainer');
+                    if (chartDom && chartDom.offsetWidth > 0) {
+                        chartDom.innerHTML = '';
+                        const chartInstance = echarts.init(chartDom);
+                        // 响应容器宽度
+                        chartInstance.resize({ width: chartDom.offsetWidth, height: chartDom.offsetHeight });
+                        const dates = report.chart_data.map(d => d.label);
+                        const moods = report.chart_data.map(d => d.mood || 5);
+                        const hours = report.chart_data.map(d => d.hours || 0);
+                        const workContents = report.chart_data.map(d => d.work_content || '');
+                        const option = {
+                            tooltip: {
+                                show: true,
+                                trigger: 'axis',
+                                enterable: true,
+                                position: function (point, params, dom, rect, size) {
+                                    // 始终将卡片放在鼠标左侧或右侧，不与鼠标位置重叠
+                                    const idx = params[0].dataIndex;
+                                    const showOnLeft = idx >= 4;
+                                    const tw = 320;
+                                    let x;
+
+                                    if (showOnLeft) {
+                                        // 卡片在鼠标左侧
+                                        x = point[0] - tw - 20;
+                                    } else {
+                                        // 卡片在鼠标右侧
+                                        x = point[0] + 20;
+                                    }
+
+                                    // 纵向位置跟随鼠标，保持在鼠标附近
+                                    const y = point[1] - 100;
+
+                                    // 边界检查
+                                    const finalX = Math.max(10, Math.min(x, window.innerWidth - tw - 10));
+                                    const finalY = Math.max(10, Math.min(y, window.innerHeight - 300));
+                                    return [finalX, finalY];
+                                },
+                                backgroundColor: 'rgba(248, 250, 252, 0.98)',
+                                borderColor: '#94a3b8',
+                                borderWidth: 1.5,
+                                padding: [0, 0],
+                                textStyle: { color: '#4a5568', fontSize: 12 },
+                                extraCssText: 'box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-radius: 12px; width: 320px; max-height: 350px; overflow-y: auto;',
+                                formatter: function(params) {
+                                    const idx = params[0].dataIndex;
+                                    const content = workContents[idx] || '无工作记录';
+                                    const hourVal = params.find(p => p.seriesName === '工作时长');
+                                    const moodVal = params.find(p => p.seriesName === '情绪值');
+                                    const h = (hourVal && hourVal.value !== undefined) ? hourVal.value : (hourVal || 0);
+                                    const m = (moodVal && moodVal.value !== undefined) ? moodVal.value : (moodVal || 0);
+                                    let html = `<div style="padding:12px 14px 10px;border-bottom:1px solid #e2e8f0;">
+                                        <div style="font-weight:bold;font-size:14px;color:#1e293b;">📅 ${dates[idx]}</div>
+                                    </div>`;
+                                    html += `<div style="display:flex;gap:10px;padding:10px 14px;">`;
+                                    html += `<div style="flex:0 0 80px;padding:8px;background:#f1f5f9;border-radius:8px;text-align:center;">
+                                        <div style="font-size:9px;color:#64748b;margin-bottom:3px;">📊 投入</div>
+                                        <div style="font-weight:bold;font-size:15px;color:#3b82f6;">${h}<span style="font-size:10px;color:#94a3b8;">h</span></div>
+                                    </div>`;
+                                    html += `<div style="flex:0 0 80px;padding:8px;background:#f1f5f9;border-radius:8px;text-align:center;">
+                                        <div style="font-size:9px;color:#64748b;margin-bottom:3px;">😊 情绪</div>
+                                        <div style="font-weight:bold;font-size:15px;color:#ef4444;">${m}<span style="font-size:10px;color:#94a3b8;">/10</span></div>
+                                    </div>`;
+                                    html += `</div>`;
+                                    html += `<div style="padding:10px 14px 12px;overflow:hidden;">
+                                        <div style="font-size:9px;color:#94a3b8;margin-bottom:5px;font-weight:600;">📋 工作内容</div>
+                                        <div style="font-size:11px;line-height:1.6;color:#475569;word-wrap:break-word;white-space:pre-wrap;overflow:hidden;">${content}</div>
+                                    </div>`;
+                                    return html;
+                                }
+                            },
+                            legend: {
+                                show: true,
+                                bottom: 0,
+                                textStyle: { fontSize: 11, color: '#8c9cb6' },
+                                itemWidth: 14,
+                                itemHeight: 8
+                            },
+                            grid: { left: 50, right: 30, top: 45, bottom: 70 },
+                            xAxis: {
+                                type: 'category',
+                                data: dates,
+                                boundaryGap: true,
+                                axisLabel: { rotate: 45, fontSize: 10, color: '#8c9cb6', interval: 0 },
+                                axisLine: { lineStyle: { color: '#c5d2e0' } },
+                                axisTick: { show: false }
+                            },
+                            yAxis: [
+                                {
+                                    type: 'value',
+                                    name: '时长(h)',
+                                    min: 0,
+                                    max: 12,
+                                    interval: 3,
+                                    nameTextStyle: { fontSize: 11, color: '#8c9cb6' },
+                                    axisLabel: { fontSize: 10, color: '#8c9cb6' },
+                                    axisLine: { show: false },
+                                    splitLine: { lineStyle: { color: '#c5d2e0', type: 'dashed', opacity: 0.4 } }
+                                },
+                                {
+                                    type: 'value',
+                                    name: '情绪',
+                                    min: 1,
+                                    max: 10,
+                                    interval: 2,
+                                    nameTextStyle: { fontSize: 11, color: '#8c9cb6' },
+                                    axisLabel: { fontSize: 10, color: '#8c9cb6' },
+                                    axisLine: { show: false, lineStyle: { color: '#c5d2e0' } },
+                                    splitLine: { show: false },
+                                    position: 'right'
+                                }
+                            ],
+                            series: [
+                                {
+                                    name: '工作时长',
+                                    type: 'bar',
+                                    yAxisIndex: 0,
+                                    data: hours.map(v => ({ value: v, itemStyle: { color: 'rgba(59, 130, 246, 0.5)', borderRadius: [3, 3, 0, 0] } })),
+                                    barWidth: '40%',
+                                    emphasis: { itemStyle: { color: 'rgba(59, 130, 246, 0.8)' } }
+                                },
+                                {
+                                    name: '情绪值',
+                                    type: 'line',
+                                    yAxisIndex: 1,
+                                    data: moods.map(v => ({ value: v, itemStyle: { color: '#ef4444' } })),
+                                    smooth: 0.4,
+                                    lineStyle: { width: 2.5, color: '#ef4444' },
+                                    symbol: 'circle',
+                                    symbolSize: 5,
+                                    emphasis: { scale: true, itemStyle: { shadowBlur: 8, shadowColor: 'rgba(239, 68, 68, 0.4)' } }
+                                }
+                            ]
+                        };
+                        chartInstance.setOption(option);
+                    } else {
+                        console.warn('chartContainer not visible or has zero width');
+                    }
+                });
+            }
+
+                // 自动保存编辑内容
+            setTimeout(() => {
+                const editableElements = document.querySelectorAll('.editable-text');
+                editableElements.forEach(el => {
+                    el.addEventListener('blur', () => {
+                        saveEditableContent(el);
+                    });
+                    el.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            el.blur();
+                        }
+                    });
+                });
+            }, 100);
+            detailView.classList.add('show');
+            cardsView.style.display = 'none';
+        }
+
+        function goBack() {
+            selectedReport = null;
+            app.className = 'container';
+            backBtnContainer.innerHTML = `<div class="avatar-btn"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar"></div>`;
+            pageTitle.textContent = '工作汇报中心';
+            subtitleText.innerHTML = '选择卡片查看详情';
+            tabSwitcher.style.display = 'flex';
+            cardsView.style.display = '';
+            detailView.classList.remove('show');
+            detailView.innerHTML = '';
+        }
+
+        // Auto-save editable content to Feishu
+        async function saveEditableContent(el) {
+            if (!selectedReport) return;
+
+            const type = el.dataset.type;
+            const index = el.dataset.index;
+            let value = el.textContent.trim();
+
+            // 准备飞书字段更新
+            const reportType = getReportType(selectedReport.id);
+            const recordId = getRecordId(selectedReport.id);
+            let fields = {};
+
+            if (type === 'summary') {
+                // 汇总格式：需要合并所有 summary 项
+                let summary = [...(selectedReport.summary || [])];
+                summary[index] = value;
+                const summaryText = summary.filter(s => s && s.trim()).join('\n');
+                const fieldName = reportType === 'daily' ? '工作内容汇总' :
+                                  reportType === 'weekly' ? '本周工作内容汇总' : '本月工作内容汇总';
+                fields[fieldName] = summaryText;
+            } else if (type === 'blockers' || type === 'highlights') {
+                // 卡点和亮点合并为一个字段
+                let blockers = type === 'blockers' ? value : (selectedReport.blockers || '');
+                let highlights = type === 'highlights' ? value : (selectedReport.highlights || '');
+                if (type === 'blockers') blockers = blockers.replace(/^卡点：/, '').trim();
+                if (type === 'highlights') highlights = highlights.replace(/^亮点：/, '').trim();
+                fields['潜在卡点/亮点'] = `卡点：${blockers}；亮点：${highlights}`;
+            }
+
+            // 调用 API 保存到飞书
+            await saveToFeishu(reportType, recordId, fields);
+
+            // 更新本地缓存
+            if (type === 'summary') {
+                if (!selectedReport.summary) selectedReport.summary = [];
+                selectedReport.summary[index] = value;
+            } else if (type === 'blockers') {
+                selectedReport.blockers = value;
+            } else if (type === 'highlights') {
+                selectedReport.highlights = value;
+            }
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 1500);
+        }
+
+        // Download report as image
+        async function downloadReport() {
+            if (!selectedReport) return;
+
+            const posterCard = document.querySelector('.poster-card');
+            if (!posterCard) return;
+
+            showToast('正在生成图片...');
+
+            try {
+                const canvas = await html2canvas(posterCard, {
+                    backgroundColor: '#E6EFF8',
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                });
+
+                const link = document.createElement('a');
+                link.download = `${selectedReport.title}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('已下载');
+            } catch (err) {
+                console.error('下载失败:', err);
+                showToast('下载失败');
+            }
+        }
+
+        tabSwitcher.addEventListener('click', (e) => {
+            if (e.target.classList.contains('tab-btn')) {
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                activeTab = e.target.dataset.tab;
+                renderCardsView();
+            }
+        });
+
+        // 页面加载时从 API 获取数据
+        loadReports();
+    </script>
+</body>
+</html>
